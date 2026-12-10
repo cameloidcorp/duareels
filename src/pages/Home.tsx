@@ -1,0 +1,678 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  BookOpen,
+  Bookmark,
+  ChevronDown,
+  Info,
+  Landmark,
+  MessageSquare,
+  MoonStar,
+  Pause,
+  Play,
+  ScrollText,
+  Search,
+  Shuffle,
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { libraryItems, tabs, type TabId } from '@/data/library'
+
+const favoritesKey = 'quranic-duas-library-favorites'
+const noFavorites: string[] = []
+
+const tabIcons: Record<TabId, typeof BookOpen> = {
+  duas: BookOpen,
+  verses: ScrollText,
+  hadith: MessageSquare,
+  seerah: MoonStar,
+  scholars: Landmark,
+}
+
+type DuaVerse = {
+  n: number
+  t: string
+  au?: string
+}
+
+type DuaEntry = {
+  id: number
+  s: number
+  v1: number
+  v2: number
+  surahEn: string
+  surahAr: string
+  surahTr: string
+  title: string
+  seal: string
+  verses: DuaVerse[]
+  translation: string
+  speaker?: string
+  concerns?: string
+  context: string
+}
+
+type FeedItem = {
+  key: string
+  title: string
+  source: string
+  sourceUrl?: string
+  summary: string
+  context: string
+  license: string
+  grade?: string
+  seal?: string
+  speaker?: string
+  concerns?: string
+  tags: string[]
+  arabic?: string
+  original?: string
+  translation?: string
+  verses?: DuaVerse[]
+}
+
+function randomUnit() {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const value = crypto.getRandomValues(new Uint32Array(1))[0]
+    return value / 4294967296
+  }
+  return Math.random()
+}
+
+function shuffleUniform<T>(items: T[]) {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(randomUnit() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+function loadFavorites() {
+  if (typeof window === 'undefined') return [] as string[]
+  try {
+    const raw = window.localStorage.getItem(favoritesKey)
+    const parsed = raw ? (JSON.parse(raw) as unknown) : []
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
+  } catch {
+    return [] as string[]
+  }
+}
+
+function mapDua(entry: DuaEntry): FeedItem {
+  const ref = entry.v1 === entry.v2 ? `${entry.s}:${entry.v1}` : `${entry.s}:${entry.v1}-${entry.v2}`
+  return {
+    key: `dua-${entry.id}`,
+    title: entry.title,
+    source: `${entry.surahEn} ${ref}`,
+    sourceUrl: `https://quran.com/${entry.s}/${entry.v1}`,
+    summary: entry.translation,
+    context: `${entry.context}${entry.speaker ? `\n\nSpeaker: ${entry.speaker}` : ''}${entry.concerns ? `\n\nWhom it concerns: ${entry.concerns}` : ''}`,
+    license: 'Arabic Quran text is public domain. Translation and context come from the project treasury PDF and should be reviewed before public distribution.',
+    seal: entry.seal,
+    speaker: entry.speaker,
+    concerns: entry.concerns,
+    tags: [entry.surahEn, entry.surahTr, entry.seal],
+    verses: entry.verses,
+  }
+}
+
+function mapLibrary(item: (typeof libraryItems)[number]): FeedItem {
+  return {
+    key: item.id,
+    title: item.title,
+    source: item.source,
+    sourceUrl: item.sourceUrl,
+    summary: item.summary,
+    context: item.context,
+    license: item.license,
+    grade: item.grade,
+    seal: item.kind ?? item.grade,
+    tags: item.tags,
+    arabic: item.arabic,
+    original: item.original,
+    translation: item.translation,
+  }
+}
+
+export default function Home() {
+  const [activeTab, setActiveTab] = useState<TabId>('duas')
+  const [query, setQuery] = useState('')
+  const [showSearch, setShowSearch] = useState(false)
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [favorites, setFavorites] = useState<string[]>(() => loadFavorites())
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [duaItems, setDuaItems] = useState<FeedItem[]>([])
+  const [duaError, setDuaError] = useState<string | null>(null)
+  const [playingKey, setPlayingKey] = useState<string | null>(null)
+  const [shuffleRound, setShuffleRound] = useState(0)
+  const feedRef = useRef<HTMLDivElement | null>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const adjustingRef = useRef(false)
+
+  useEffect(() => {
+    window.localStorage.setItem(favoritesKey, JSON.stringify(favorites))
+  }, [favorites])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('data/duas.json')
+      .then((response) => {
+        if (!response.ok) throw new Error(`Failed to load duas: ${response.status}`)
+        return response.json() as Promise<DuaEntry[]>
+      })
+      .then((entries) => {
+        if (!cancelled) setDuaItems(entries.map(mapDua))
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setDuaError(error instanceof Error ? error.message : 'Failed to load duas')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause()
+    }
+  }, [])
+
+  const baseItems = useMemo(() => {
+    if (activeTab === 'duas') return duaItems.filter((item) => item.seal === 'Recommended Supplication')
+    if (activeTab === 'verses') return duaItems.filter((item) => item.seal && item.seal !== 'Recommended Supplication')
+    return libraryItems.filter((item) => item.tab === activeTab).map(mapLibrary)
+  }, [activeTab, duaItems])
+
+  const favoritesForFilter = favoritesOnly ? favorites : noFavorites
+
+  const deck = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    const filtered = baseItems.filter((item) => {
+      if (favoritesOnly && !favoritesForFilter.includes(item.key)) return false
+      if (!needle) return true
+      const haystack = [
+        item.title,
+        item.summary,
+        item.source,
+        item.context,
+        item.license,
+        item.seal ?? '',
+        item.speaker ?? '',
+        item.concerns ?? '',
+        ...(item.tags ?? []),
+        item.arabic ?? '',
+        item.original ?? '',
+        item.translation ?? '',
+        ...(item.verses?.map((verse) => verse.t) ?? []),
+      ]
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(needle)
+    })
+    return shuffleUniform(filtered)
+  }, [baseItems, favoritesForFilter, favoritesOnly, query, shuffleRound])
+
+  const renderItems = useMemo(
+    () =>
+      [0, 1, 2].flatMap((cycle) =>
+        deck.map((item, index) => ({ item, renderKey: `${item.key}::${cycle}`, itemIndex: index })),
+      ),
+    [deck],
+  )
+
+  useEffect(() => {
+    setOpenId(null)
+    setCurrentIndex(0)
+    const feed = feedRef.current
+    if (!feed) return
+    adjustingRef.current = true
+    requestAnimationFrame(() => {
+      const metrics = getCycleMetrics(feed)
+      feed.scrollTo({ top: metrics ? metrics.start : 0, behavior: 'auto' })
+      requestAnimationFrame(() => {
+        adjustingRef.current = false
+      })
+    })
+  }, [activeTab, deck])
+
+  function stopAudio() {
+    audioRef.current?.pause()
+    audioRef.current = null
+    setPlayingKey(null)
+  }
+
+  function playVerse(itemKey: string, verse: DuaVerse) {
+    if (!verse.au) return
+    audioRef.current?.pause()
+    const audio = new Audio(verse.au)
+    audioRef.current = audio
+    setPlayingKey(`${itemKey}:${verse.n}`)
+    audio.onended = () => setPlayingKey((current) => (current === `${itemKey}:${verse.n}` ? null : current))
+    audio.onerror = () => setPlayingKey(null)
+    void audio.play().catch(() => setPlayingKey(null))
+  }
+
+  function toggleFavorite(key: string) {
+    setFavorites((previous) => (previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]))
+  }
+
+  function toggleSearch() {
+    if (showSearch) setQuery('')
+    setShowSearch((value) => !value)
+  }
+
+  function clearSearch() {
+    setQuery('')
+    setShowSearch(false)
+  }
+
+  function showAllClips() {
+    clearSearch()
+    setFavoritesOnly(false)
+  }
+
+  function reshuffle() {
+    stopAudio()
+    setOpenId(null)
+    setCurrentIndex(0)
+    setShuffleRound((round) => round + 1)
+  }
+
+  function scrollNext() {
+    const feed = feedRef.current
+    if (!feed) return
+    feed.scrollTo({ top: feed.scrollTop + feed.clientHeight, behavior: 'smooth' })
+  }
+
+  function getCycleMetrics(feed: HTMLDivElement) {
+    const articles = feed.querySelectorAll('article')
+    if (deck.length === 0 || articles.length <= deck.length * 2) return null
+    const start = articles[deck.length].offsetTop
+    const end = articles[deck.length * 2].offsetTop
+    return { start, cycleHeight: end - start }
+  }
+
+  function updateCurrentIndex(feed: HTMLDivElement, start: number) {
+    if (deck.length === 0) {
+      setCurrentIndex(0)
+      return
+    }
+    const position = Math.max(0, feed.scrollTop - start)
+    const index = Math.max(0, Math.min(deck.length - 1, Math.round(position / feed.clientHeight)))
+    setCurrentIndex(index)
+  }
+
+  function handleScroll() {
+    const feed = feedRef.current
+    if (!feed || deck.length === 0 || adjustingRef.current) return
+    const metrics = getCycleMetrics(feed)
+    if (!metrics || metrics.cycleHeight <= 0) return
+
+    if (feed.scrollTop >= metrics.start + metrics.cycleHeight || feed.scrollTop < metrics.start) {
+      adjustingRef.current = true
+      const nextTop =
+        feed.scrollTop >= metrics.start + metrics.cycleHeight
+          ? feed.scrollTop - metrics.cycleHeight
+          : feed.scrollTop + metrics.cycleHeight
+      feed.scrollTo({ top: nextTop, behavior: 'auto' })
+      requestAnimationFrame(() => {
+        adjustingRef.current = false
+        updateCurrentIndex(feed, metrics.start)
+      })
+      return
+    }
+
+    updateCurrentIndex(feed, metrics.start)
+  }
+
+  const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0]
+
+  return (
+    <main className="night-manuscript min-h-dvh text-foreground">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute left-1/2 top-24 h-[560px] w-[560px] -translate-x-1/2 opacity-25">
+          <div className="absolute inset-0 rotate-45 border border-gold/45" />
+          <div className="absolute inset-14 border border-gold/35" />
+          <div className="absolute inset-28 rotate-45 border border-gold/30" />
+        </div>
+      </div>
+
+      <header className="fixed inset-x-0 top-0 z-20 border-b border-gold/25 bg-night/85 backdrop-blur">
+        <div className="mx-auto max-w-5xl px-4 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold">Randomized Dua Reels</p>
+              <h1 className="truncate text-xl font-bold text-goldsoft sm:text-2xl">Quranic Duas Library</h1>
+              <p className="text-xs text-goldsoft/60">{deck.length ? `${Math.min(currentIndex + 1, deck.length)} of ${deck.length}` : 'No clips'}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={toggleSearch}
+                className={`min-h-10 border-gold/40 ${showSearch ? 'bg-gold/15 text-goldsoft hover:bg-gold/20' : 'bg-transparent text-goldsoft hover:bg-gold/10'}`}
+                aria-expanded={showSearch}
+                aria-label={showSearch ? 'Close search and clear search text' : 'Open search'}
+              >
+                <Search aria-hidden="true" className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setFavoritesOnly((value) => !value)}
+                className={`min-h-10 border-gold/40 ${favoritesOnly ? 'bg-gold/15 text-goldsoft hover:bg-gold/20' : 'bg-transparent text-goldsoft hover:bg-gold/10'}`}
+                aria-pressed={favoritesOnly}
+                aria-label={favoritesOnly ? 'Show all clips' : 'Show saved clips'}
+              >
+                <Bookmark aria-hidden="true" className={`h-4 w-4 ${favoritesOnly ? 'fill-current' : ''}`} />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={reshuffle}
+                className="min-h-10 border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
+                aria-label="Reshuffle current deck"
+              >
+                <Shuffle aria-hidden="true" className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {showSearch ? (
+            <label className="relative mt-3 block">
+              <span className="sr-only">Search the current tab</span>
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gold/70" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') clearSearch()
+                }}
+                placeholder="Search title, source, Arabic, context, or tag"
+                className="min-h-11 border-gold/35 bg-night/70 pl-9 text-base text-goldsoft placeholder:text-goldsoft/45"
+              />
+            </label>
+          ) : null}
+
+          <nav aria-label="Library tabs" className="mt-3 grid grid-cols-3 gap-2 pb-1 sm:grid-cols-5">
+            {tabs.map((tab) => {
+              const Icon = tabIcons[tab.id]
+              const active = tab.id === activeTab
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    stopAudio()
+                    setActiveTab(tab.id)
+                  }}
+                  aria-pressed={active}
+                  className={`flex min-h-11 min-w-0 items-center justify-center gap-2 overflow-hidden rounded-full border px-3 text-xs font-bold transition-colors duration-200 sm:text-sm ${
+                    active
+                      ? 'border-gold/70 bg-gold/15 text-goldsoft'
+                      : 'border-gold/35 bg-night/40 text-goldsoft hover:bg-gold/10'
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <div
+        ref={feedRef}
+        onScroll={handleScroll}
+        className="h-dvh overflow-y-auto pt-[190px] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:pt-[132px]"
+        aria-label={`${activeTabMeta.label} feed`}
+      >
+        {activeTab === 'duas' && duaError ? (
+          <section className="flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center px-4">
+            <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
+              <h2 className="text-2xl font-bold">Could not load the dua treasury</h2>
+              <p className="mt-3 text-goldsoft/70">{duaError}</p>
+            </div>
+          </section>
+        ) : deck.length ? (
+          renderItems.map(({ item, renderKey, itemIndex }) => {
+            const saved = favorites.includes(item.key)
+            const open = openId === item.key
+            return (
+              <article key={renderKey} className="relative flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center overflow-hidden px-4 py-8">
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                  <div className="h-[420px] w-[420px] opacity-20">
+                    <div className="absolute inset-0 rotate-45 border border-gold/40" />
+                    <div className="absolute inset-10 border border-gold/30" />
+                    <div className="absolute inset-20 rotate-45 border border-gold/25" />
+                  </div>
+                </div>
+
+                <div className="relative w-full max-w-2xl">
+                  <div className="mb-3 flex items-center justify-between gap-3 text-xs text-goldsoft/70">
+                    <span>{activeTabMeta.label}</span>
+                    <span>
+                      {itemIndex + 1} of {deck.length}
+                    </span>
+                  </div>
+
+                  <div className="rounded-[28px] border border-gold/45 bg-night/72 p-5 shadow-[0_0_80px_rgba(214,178,94,0.12)] backdrop-blur sm:p-8">
+                    <div className="mb-4 flex items-start justify-between gap-3">
+                      <Badge className="border border-gold/45 bg-gold/10 text-goldsoft hover:bg-gold/10">{item.seal ?? item.source}</Badge>
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(item.key)}
+                        aria-pressed={saved}
+                        aria-label={saved ? 'Remove saved item' : 'Save item'}
+                        className="rounded-full border border-gold/40 p-2 text-goldsoft transition-colors hover:bg-gold/10"
+                      >
+                        <Bookmark aria-hidden="true" className={`h-5 w-5 ${saved ? 'fill-gold text-gold' : ''}`} />
+                      </button>
+                    </div>
+
+                    <h2 className="text-2xl font-bold tracking-tight text-goldsoft sm:text-3xl">{item.title}</h2>
+                    <p className="mt-1 text-sm font-semibold text-goldsoft/65">{item.source}</p>
+
+                    {item.original ? (
+                      <div lang="ar" dir="rtl" className="mt-5 rounded-2xl border border-gold/35 bg-[#f6efdf] px-5 py-6 text-right font-arabic text-[1.45rem] leading-[2.15] text-[#1c1710] shadow-inner sm:text-2xl">
+                        {item.original}
+                      </div>
+                    ) : item.verses?.length ? (
+                      <div lang="ar" dir="rtl" className="mt-5 rounded-2xl border border-gold/35 bg-[#f6efdf] px-5 py-6 text-right font-arabic text-[1.55rem] leading-[2.35] text-[#1c1710] shadow-inner sm:text-3xl">
+                        {item.verses.map((verse) => (
+                          <span key={verse.n} className="inline">
+                            {verse.t}{' '}
+                            <span className="text-[0.55em] text-[#6b5b32]">﴾{verse.n}﴿</span>{' '}
+                          </span>
+                        ))}
+                      </div>
+                    ) : item.arabic ? (
+                      <div lang="ar" dir="rtl" className="mt-5 rounded-2xl border border-gold/35 bg-[#f6efdf] px-5 py-6 text-right font-arabic text-2xl leading-[2.2] text-[#1c1710] shadow-inner sm:text-3xl">
+                        {item.arabic}
+                      </div>
+                    ) : null}
+
+                    {item.translation ? (
+                      <div className="mt-4 rounded-2xl border border-gold/30 bg-night/60 p-4">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Translation</p>
+                        <p className="mt-2 max-w-prose text-lg leading-8 text-goldsoft/90">{item.translation}</p>
+                      </div>
+                    ) : null}
+
+                    <p className="mt-5 max-w-prose text-lg leading-8 text-goldsoft/90">
+                      {item.translation ? <span className="font-bold text-gold">Teaching note: </span> : null}
+                      {item.summary}
+                    </p>
+
+                    {item.verses?.some((verse) => verse.au) ? (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => playVerse(item.key, item.verses![0])}
+                          className="min-h-10 border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
+                        >
+                          <Play aria-hidden="true" className="mr-2 h-4 w-4 text-gold" />
+                          Play first verse
+                        </Button>
+                        {playingKey?.startsWith(item.key) ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={stopAudio}
+                            className="min-h-10 border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
+                          >
+                            <Pause aria-hidden="true" className="mr-2 h-4 w-4 text-gold" />
+                            Stop audio
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {item.tags.map((tag) => (
+                        <Badge key={tag} variant="outline" className="border-gold/35 bg-transparent text-goldsoft/75">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setOpenId(open ? null : item.key)}
+                        className="min-h-11 border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
+                        aria-expanded={open}
+                      >
+                        <Info aria-hidden="true" className="mr-2 h-4 w-4 text-gold" />
+                        Context & source
+                      </Button>
+                      {item.sourceUrl ? (
+                        <a
+                          href={item.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-11 items-center rounded-md border border-gold/40 px-4 text-sm font-bold text-goldsoft transition-colors hover:bg-gold/10"
+                        >
+                          Reference
+                        </a>
+                      ) : null}
+                    </div>
+
+                    {open ? (
+                      <div className="mt-4 rounded-2xl border border-gold/30 bg-night/60 p-4 text-sm leading-7 text-goldsoft/85 whitespace-pre-line">
+                        <p>
+                          <span className="font-bold text-gold">Context:</span> {item.context}
+                        </p>
+                        {item.grade ? (
+                          <p className="mt-2">
+                            <span className="font-bold text-gold">Grade note:</span> {item.grade}
+                          </p>
+                        ) : null}
+                        <p className="mt-2">
+                          <span className="font-bold text-gold">Rights note:</span> {item.license}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={scrollNext}
+                    className="mx-auto mt-5 flex items-center gap-2 rounded-full border border-gold/35 px-4 py-2 text-sm font-bold text-goldsoft/80 transition-colors hover:bg-gold/10"
+                    aria-label="Scroll to next clip"
+                  >
+                    Next clip
+                    <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </div>
+              </article>
+            )
+          })
+        ) : (
+          <section className="flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center px-4">
+            <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
+              {favoritesOnly ? (
+                favorites.length === 0 ? (
+                  <>
+                    <h2 className="text-2xl font-bold">No saved clips yet</h2>
+                    <p className="mt-3 text-goldsoft/70">Tap the bookmark on any clip to save it here.</p>
+                    <Button
+                      type="button"
+                      onClick={() => setFavoritesOnly(false)}
+                      className="mt-5 border border-gold/40 bg-gold text-night hover:bg-gold/90"
+                    >
+                      Show all clips
+                    </Button>
+                  </>
+                ) : query.trim() ? (
+                  <>
+                    <h2 className="text-2xl font-bold">No saved clips match your search</h2>
+                    <p className="mt-3 text-goldsoft/70">Clear the search to see your saved clips again.</p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2">
+                      <Button
+                        type="button"
+                        onClick={clearSearch}
+                        className="border border-gold/40 bg-gold text-night hover:bg-gold/90"
+                      >
+                        Clear search
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={showAllClips}
+                        className="border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
+                      >
+                        Show all clips
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-2xl font-bold">No saved clips in this tab</h2>
+                    <p className="mt-3 text-goldsoft/70">Your saved clips from the other tabs are still available.</p>
+                    <Button
+                      type="button"
+                      onClick={() => setFavoritesOnly(false)}
+                      className="mt-5 border border-gold/40 bg-gold text-night hover:bg-gold/90"
+                    >
+                      Show all clips
+                    </Button>
+                  </>
+                )
+              ) : query.trim() ? (
+                <>
+                  <h2 className="text-2xl font-bold">No clips match your search</h2>
+                  <p className="mt-3 text-goldsoft/70">Try a different word, or clear the search to return to the full deck.</p>
+                  <Button
+                    type="button"
+                    onClick={clearSearch}
+                    className="mt-5 border border-gold/40 bg-gold text-night hover:bg-gold/90"
+                  >
+                    Clear search
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-2xl font-bold">No clips in this tab yet</h2>
+                  <p className="mt-3 text-goldsoft/70">Switch to another tab or show the full library.</p>
+                  <Button
+                    type="button"
+                    onClick={showAllClips}
+                    className="mt-5 border border-gold/40 bg-gold text-night hover:bg-gold/90"
+                  >
+                    Show all clips
+                  </Button>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  )
+}
