@@ -30,7 +30,7 @@ The production output is in `dist/`.
 - `src/pages/Home.tsx` — vertical reels feed, tab deck shuffling, saved items, search, recitation trigger, and context/source overlays.
 - `src/data/library.ts` — starter content for hadith, Seerah & prophetic-dua, and scholar tabs, plus tab metadata.
 - `public/data/duas.json`, `public/data/surahs.json` — original treasury data restored into the app.
-- `public/icons/*` — original geometric icon set, rendered as bolder white artwork on a black background with fully cache-busted `white-bold` filenames and a generated favicon.
+- `public/icons/*` — original geometric icon set, rendered as bolder white artwork on a black background without an outer ring, with fully cache-busted `white-bold-noring` filenames and a generated favicon.
 - `src/index.css` — night-manuscript theme, typography, accessibility states, reduced-motion handling.
 
 ## Content and rights policy
