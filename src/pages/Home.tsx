@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Info,
   Landmark,
+  Library,
   MessageSquare,
   MoonStar,
   ScrollText,
@@ -25,6 +26,7 @@ const tabIcons: Record<TabId, typeof BookOpen> = {
   prophetic: MessageSquare,
   seerah: MoonStar,
   canonical: Landmark,
+  encyclopedia: Library,
 }
 
 type DuaVerse = {
@@ -65,6 +67,7 @@ type FeedItem = {
   arabic?: string
   original?: string
   translation?: string
+  excerpt?: string
   verses?: DuaVerse[]
 }
 
@@ -129,6 +132,7 @@ function mapLibrary(item: (typeof libraryItems)[number]): FeedItem {
     arabic: item.arabic,
     original: item.original,
     translation: item.translation,
+    excerpt: item.excerpt,
   }
 }
 
@@ -194,6 +198,7 @@ export default function Home() {
         item.arabic ?? '',
         item.original ?? '',
         item.translation ?? '',
+        item.excerpt ?? '',
         ...(item.verses?.map((verse) => verse.t) ?? []),
       ]
         .join(' ')
@@ -367,7 +372,7 @@ export default function Home() {
             </label>
           ) : null}
 
-          <nav aria-label="Library tabs" className="mt-3 grid grid-cols-3 gap-2 pb-1 sm:grid-cols-5">
+          <nav aria-label="Library tabs" className="mt-3 grid grid-cols-3 gap-2 pb-1 sm:grid-cols-6">
             {tabs.map((tab) => {
               const Icon = tabIcons[tab.id]
               const active = tab.id === activeTab
@@ -465,6 +470,13 @@ export default function Home() {
                       </div>
                     ) : null}
 
+                    {item.excerpt ? (
+                      <div className="mt-5 rounded-2xl border border-gold/35 bg-[#f6efdf] px-5 py-6 shadow-inner">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6b5b32]">Excerpt</p>
+                        <p className="mt-2 max-w-prose text-lg leading-8 text-[#1c1710]">{item.excerpt}</p>
+                      </div>
+                    ) : null}
+
                     {item.translation ? (
                       <div className="mt-4 rounded-2xl border border-gold/30 bg-night/60 p-4">
                         <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Translation</p>
@@ -473,7 +485,7 @@ export default function Home() {
                     ) : null}
 
                     <p className="mt-5 max-w-prose text-lg leading-8 text-goldsoft/90">
-                      {item.translation ? <span className="font-bold text-gold">Teaching note: </span> : null}
+                      {item.translation || item.excerpt ? <span className="font-bold text-gold">Teaching note: </span> : null}
                       {item.summary}
                     </p>
 

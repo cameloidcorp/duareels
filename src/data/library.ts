@@ -1,4 +1,4 @@
-export type TabId = 'duas' | 'verses' | 'prophetic' | 'seerah' | 'canonical'
+export type TabId = 'duas' | 'verses' | 'prophetic' | 'seerah' | 'canonical' | 'encyclopedia'
 
 export type LibraryItem = {
   id: string
@@ -8,6 +8,7 @@ export type LibraryItem = {
   arabic?: string
   original?: string
   translation?: string
+  excerpt?: string
   summary: string
   source: string
   sourceUrl?: string
@@ -42,6 +43,11 @@ export const tabs: { id: TabId; label: string; description: string }[] = [
     id: 'canonical',
     label: 'Canonical Works',
     description: 'Excerpts, with accompanying explanation, from the canonical works of hadith, creed, spirituality, governance, and scholarship.',
+  },
+  {
+    id: 'encyclopedia',
+    label: 'Religion & Myth',
+    description: 'Excerpts, with accompanying explanation, from encyclopedias of religion, spirituality, and myth.',
   },
 ]
 
@@ -734,6 +740,162 @@ export const libraryItems: LibraryItem[] = [
     license: 'Arabic hadith text is classical/public domain; English translation is original for this app. Source-link translations and site data are not copied.',
     tags: ['Prophetic dua', 'evening', 'adhkar', 'protection'],
   },
+  {
+    id: 'enc-what-is-myth',
+    tab: 'encyclopedia',
+    title: 'What is a myth?',
+    kind: 'Mythology',
+    excerpt:
+      'In the study of religion, a myth is not a false story. It is a sacred narrative: a traditional account that a community holds to be true in a deep sense, that tells how the world, a people, an institution, or a custom came to be, and that anchors present life in a primordial time. Myths are believed before they are analyzed, and they are lived before they are explained.',
+    summary: 'A starter overview of how scholars of religion define myth as sacred, world-founding narrative rather than fiction.',
+    source: 'Topic overview — cf. “Mythology” in the Encyclopædia Britannica, 11th ed. (1911), public domain',
+    context: 'This is the standard starting point in encyclopedias of religion: the word “myth” in everyday speech means a falsehood, but in comparative religion it names the most consequential kind of story a culture can tell. The comprehensive entries for this section will be generated from the encyclopedias you upload.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['myth', 'definition', 'theory'],
+  },
+  {
+    id: 'enc-ritual',
+    tab: 'encyclopedia',
+    title: 'Ritual and rites of passage',
+    kind: 'Ritual studies',
+    excerpt:
+      'A ritual is prescribed, repeated, symbolic action: behavior set apart from ordinary activity by form, sequence, and intention. Rites of passage are the rituals that move a person from one state of life to another — birth, initiation, marriage, death — and they characteristically unfold in three stages: separation from the old state, a threshold period in between, and incorporation into the new.',
+    summary: 'Ritual is symbolic action performed according to a received form; rites of passage carry people across life’s thresholds in three stages.',
+    source: 'Topic overview — cf. Arnold van Gennep, Les rites de passage (1909), public domain',
+    context: 'Van Gennep’s three-stage pattern — separation, liminality, incorporation — became one of the most durable frameworks in the study of religion and appears throughout encyclopedia articles on initiation, marriage, and funerary rites.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['ritual', 'rites of passage', 'liminality'],
+  },
+  {
+    id: 'enc-sacrifice',
+    tab: 'encyclopedia',
+    title: 'Sacrifice',
+    kind: 'Comparative religion',
+    excerpt:
+      'Sacrifice is the consecrated offering of something valuable — an animal, a harvest portion, a libation, or the offerer’s own comfort — to a deity or sacred power. Across traditions it establishes or repairs a relationship between the human and the divine: the offering is made sacred, a share may be returned to the worshippers in a common meal, and the bond between giver, community, and god is renewed.',
+    summary: 'An offering made sacred in order to establish, maintain, or repair the relationship between people and the divine.',
+    source: 'Topic overview — cf. Hubert & Mauss, Sacrifice: Its Nature and Functions (1898), public domain',
+    context: 'Hubert and Mauss’s classic essay described sacrifice as a procedure with a recognizable grammar: entry, consecration, destruction of the offering, and exit. Encyclopedia treatments typically distinguish gift, communion, and expiation sacrifices.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['sacrifice', 'offering', 'worship'],
+  },
+  {
+    id: 'enc-totemism',
+    tab: 'encyclopedia',
+    title: 'Totemism',
+    kind: 'Comparative religion',
+    excerpt:
+      'Totemism names the relationship between a human group — a clan or lineage — and a natural species or object, its totem, which the group treats as ancestor, emblem, and guardian. The totem is typically sacred to the group, may not be harmed or eaten by its members, and serves as the visible sign of their shared identity and their place within the wider order of things.',
+    summary: 'The bond between a kinship group and a sacred species or emblem that represents its identity and ancestry.',
+    source: 'Topic overview — cf. Émile Durkheim, The Elementary Forms of Religious Life (1912), public domain',
+    context: 'Totemism fascinated early scholars of religion because it seemed to show society worshipping its own collective identity through a natural symbol. Encyclopedia articles usually treat it alongside clan organization, food taboos, and Australian Aboriginal religions.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['totemism', 'clan', 'symbol'],
+  },
+  {
+    id: 'enc-animism',
+    tab: 'encyclopedia',
+    title: 'Animism',
+    kind: 'History of religion',
+    excerpt:
+      'Animism is the belief that spirits or souls inhabit not only human beings but animals, plants, rivers, mountains, and even crafted objects. Coined as a technical term in the nineteenth century, it described what its author took to be the earliest form of religion: a world experienced as alive and personal throughout, in which dreams, death, and disease all have spiritual causes.',
+    summary: 'The belief that the natural world is inhabited and animated by spirits — long treated as the earliest layer of religion.',
+    source: 'Topic overview — cf. E. B. Tylor, Primitive Culture (1871), public domain',
+    context: 'Tylor introduced “animism” as a minimum definition of religion and traced its logic through dreams and death. Modern encyclopedias keep the term but caution against ranking the religions of living peoples as “primitive.”',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['animism', 'spirits', 'theory'],
+  },
+  {
+    id: 'enc-trickster',
+    tab: 'encyclopedia',
+    title: 'The trickster',
+    kind: 'Mythology',
+    excerpt:
+      'The trickster is a recurring figure of myth: a boundary-crosser who steals fire, outwits the powerful, changes shape and sex, mocks the sacred, and yet — often by accident — gifts humanity with culture. Loki among the Norse, Hermes among the Greeks, Anansi the spider in West African and Caribbean tales, and Coyote in the traditions of North America all play this double role of fool and culture-bringer.',
+    summary: 'A mythic boundary-crosser whose cunning and mischief both disrupt the order of things and create culture.',
+    source: 'Topic overview — comparative mythology; see trickster entries in standard myth encyclopedias',
+    context: 'Trickster tales let societies think about their own rules by breaking them in story. The figure is sacred and ridiculous at once, which is why encyclopedia entries treat the trickster as a type rather than a single character.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['trickster', 'Loki', 'Anansi', 'Coyote'],
+  },
+  {
+    id: 'enc-flood-myths',
+    tab: 'encyclopedia',
+    title: 'Flood myths',
+    kind: 'Comparative mythology',
+    excerpt:
+      'Stories of a great deluge that destroys an earlier age of the world appear across Mesopotamia, the Hebrew Bible, Greece, India, and the Americas. Typically a divine power resolves to wash away human corruption, one righteous figure is warned and preserves life in a vessel, and after the waters fall a sacrifice is offered and a covenant or new beginning is established.',
+    summary: 'A near-universal pattern in which a flood ends one world-age and a preserved survivor begins the next.',
+    source: 'Topic overview — cf. flood traditions in the Epic of Gilgamesh and Genesis, both public domain texts',
+    context: 'The parallel between the Gilgamesh flood account and the story of Noah is one of the most famous discoveries of nineteenth-century comparative scholarship and a fixture of encyclopedia entries on flood traditions.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['flood', 'Noah', 'Gilgamesh', 'renewal'],
+  },
+  {
+    id: 'enc-creation-myths',
+    tab: 'encyclopedia',
+    title: 'Creation myths',
+    kind: 'Comparative mythology',
+    excerpt:
+      'Creation accounts answer the first question — how anything came to be — in a handful of recurring patterns: creation out of nothing by a divine word or thought; the ordering of a formless chaos or primordial waters; the world hatching from a cosmic egg; the earth dived up from beneath the waters; or the body of a primordial being divided to form sky, land, and sea.',
+    summary: 'Encyclopedias group creation accounts by pattern: ex nihilo, chaos-ordering, world egg, earth-diver, and primordial body.',
+    source: 'Topic overview — standard classification in encyclopedias of religion and myth',
+    context: 'Comparing creation patterns across cultures shows both striking convergence and real difference: the Quranic and biblical emphasis on creation by divine command, for example, stands within, and also apart from, the wider family of ordering myths.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['creation', 'cosmogony', 'origins'],
+  },
+  {
+    id: 'enc-heroic-quest',
+    tab: 'encyclopedia',
+    title: 'The heroic quest',
+    kind: 'Mythology',
+    excerpt:
+      'The hero of myth is marked from birth: exposed or hidden as an infant, reared away from his true station, then called to adventure. He crosses into a realm of trial, wins a boon — a treasure, a bride, an elixir, knowledge — at the price of ordeal, and returns transformed to restore his people. Gilgamesh, Herakles, Perseus, and the heroes of the Grail romances all walk versions of this road.',
+    summary: 'The recurring pattern of the hero’s departure, ordeal, and return with a boon for the community.',
+    source: 'Topic overview — cf. Otto Rank, The Myth of the Birth of the Hero (1909), public domain',
+    context: 'Rank catalogued the shared childhood pattern of mythical heroes; later writers extended the comparison to the whole quest. Encyclopedia entries treat the heroic life-cycle as a type, not as evidence that all hero stories copy one another.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['hero', 'quest', 'trial', 'return'],
+  },
+  {
+    id: 'enc-sacred-kingship',
+    tab: 'encyclopedia',
+    title: 'Sacred kingship',
+    kind: 'History of religion',
+    excerpt:
+      'In many early societies the king was more than a ruler: his body and fortune were bound to the fertility of the land and the order of the cosmos. He might be regarded as divine, as the son or spouse of a goddess, or as the ritual guarantor of rain and harvest — and in some traditions his failing strength endangered the realm itself, a logic that explains customs of regicide and royal succession by combat.',
+    summary: 'The doctrine that the king’s person embodies the prosperity of land and people — with sometimes fatal consequences.',
+    source: 'Topic overview — cf. J. G. Frazer, The Golden Bough (1890–1915), public domain',
+    context: 'Frazer’s comparative study of the priest-kings of Nemi made sacred kingship a central topic of early religious studies. Later encyclopedias qualify his grand theory but keep the phenomenon: kingship as a religious office, not merely a political one.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['kingship', 'Frazer', 'ritual', 'fertility'],
+  },
+  {
+    id: 'enc-afterlife',
+    tab: 'encyclopedia',
+    title: 'Death and the afterlife',
+    kind: 'Comparative religion',
+    excerpt:
+      'Nearly every tradition answers death with a map: the Egyptian Duat with its weighing of the heart, the Greek Hades with its rivers and judgments, the Islamic Barzakh awaiting resurrection, the Norse halls of the slain, realms of ancestors, wheels of rebirth. Encyclopedias of religion compare these maps not to grade them but to show how each culture binds morality to what lies beyond the grave.',
+    summary: 'A comparative look at how traditions picture the state of the dead — judgment, waiting, rebirth, and the land of ancestors.',
+    source: 'Topic overview — cf. eschatology articles in Hastings’ Encyclopædia of Religion and Ethics (1908–1926), public domain',
+    context: 'Afterlife beliefs are among the richest comparison topics in the encyclopedias: common structures (judgment, passage, abode) appear again and again, while the moral logic and final hope of each tradition remain distinctive.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['afterlife', 'eschatology', 'judgment'],
+  },
+  {
+    id: 'enc-pilgrimage',
+    tab: 'encyclopedia',
+    title: 'Pilgrimage',
+    kind: 'Comparative religion',
+    excerpt:
+      'Pilgrimage is the sacred journey: travel to a place where heaven and earth are held to meet — Makkah for the Hajj, Jerusalem, the Ganges at the Kumbh Mela, Santiago de Compostela, the shrines of the Buddha’s life. The pilgrim leaves ordinary status behind, shares the road with strangers as equals, performs the rites of the place, and returns home marked by the journey.',
+    summary: 'The journey to a sacred center, undertaken as worship, that temporarily levels social rank and permanently marks the pilgrim.',
+    source: 'Topic overview — standard treatment in encyclopedias of religion',
+    context: 'Pilgrimage sits at the crossing of myth and ritual: the destination is sacred because of story, and the journey itself is a rite of passage. It is one of the few practices truly common to nearly all great traditions.',
+    license: 'Starter entries are original app copy written in encyclopedic style; they quote no living or copyrighted author. Final entries will be generated from the encyclopedias you upload, with each clip attributed to its source work.',
+    tags: ['pilgrimage', 'Hajj', 'sacred journey'],
+  },
 ]
 
 export const sourcePolicy = [
@@ -743,4 +905,5 @@ export const sourcePolicy = [
   'Long Seerah narrations may appear as clearly labeled focused excerpts so the cards stay readable while remaining traceable to the source.',
   'Modern translations, commentaries, and site data must be licensed, API-compliant, or used only as short attributed excerpts.',
   'Hadith outside the Sahihayn must carry grading notes and must not be presented as fiqh rulings.',
+  'Religion & Myth starter entries are original app copy; once encyclopedias are uploaded, entries are generated from them with per-clip source attribution and rights notes.',
 ]
