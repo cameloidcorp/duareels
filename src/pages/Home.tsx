@@ -3,6 +3,7 @@ import {
   BookOpen,
   Bookmark,
   ChevronDown,
+  ChevronUp,
   Info,
   Landmark,
   Library,
@@ -256,10 +257,22 @@ export default function Home() {
     setShuffleRound((round) => round + 1)
   }
 
-  function scrollNext() {
+  function goToClip(direction: 1 | -1) {
     const feed = feedRef.current
     if (!feed) return
-    feed.scrollTo({ top: feed.scrollTop + feed.clientHeight, behavior: 'smooth' })
+    const articles = Array.from(feed.querySelectorAll('article'))
+    if (articles.length === 0) return
+    const top = feed.scrollTop
+    let index = articles.findIndex((article, i) => {
+      const next = articles[i + 1]
+      return top >= article.offsetTop - 8 && (!next || top < next.offsetTop - 8)
+    })
+    if (index === -1) {
+      const stride = articles.length > 1 ? articles[1].offsetTop - articles[0].offsetTop : feed.clientHeight
+      index = Math.max(0, Math.min(articles.length - 1, Math.round(top / stride)))
+    }
+    const target = articles[Math.max(0, Math.min(articles.length - 1, index + direction))]
+    feed.scrollTo({ top: target.offsetTop, behavior: 'smooth' })
   }
 
   function getCycleMetrics(feed: HTMLDivElement) {
@@ -270,14 +283,23 @@ export default function Home() {
     return { start, cycleHeight: end - start }
   }
 
-  function updateCurrentIndex(feed: HTMLDivElement, start: number) {
+  function updateCurrentIndex(feed: HTMLDivElement) {
     if (deck.length === 0) {
       setCurrentIndex(0)
       return
     }
-    const position = Math.max(0, feed.scrollTop - start)
-    const index = Math.max(0, Math.min(deck.length - 1, Math.round(position / feed.clientHeight)))
-    setCurrentIndex(index)
+    const articles = Array.from(feed.querySelectorAll('article'))
+    if (articles.length === 0) {
+      setCurrentIndex(0)
+      return
+    }
+    const top = feed.scrollTop
+    let index = articles.findIndex((article, i) => {
+      const next = articles[i + 1]
+      return top >= article.offsetTop - 8 && (!next || top < next.offsetTop - 8)
+    })
+    if (index === -1) index = 0
+    setCurrentIndex(index % deck.length)
   }
 
   function handleScroll() {
@@ -295,12 +317,12 @@ export default function Home() {
       feed.scrollTo({ top: nextTop, behavior: 'auto' })
       requestAnimationFrame(() => {
         adjustingRef.current = false
-        updateCurrentIndex(feed, metrics.start)
+        updateCurrentIndex(feed)
       })
       return
     }
 
-    updateCurrentIndex(feed, metrics.start)
+    updateCurrentIndex(feed)
   }
 
   const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0]
@@ -539,9 +561,9 @@ export default function Home() {
 
                   <button
                     type="button"
-                    onClick={scrollNext}
+                    onClick={() => goToClip(1)}
                     className="mx-auto mt-5 flex items-center gap-2 rounded-full border border-gold/35 px-4 py-2 text-sm font-bold text-goldsoft/80 transition-colors hover:bg-gold/10"
-                    aria-label="Scroll to next clip"
+                    aria-label="Go to next clip"
                   >
                     Next clip
                     <ChevronDown aria-hidden="true" className="h-4 w-4" />
@@ -629,6 +651,29 @@ export default function Home() {
             </div>
           </section>
         )}
+      </div>
+
+      <div className="fixed bottom-6 right-4 z-30 flex flex-col gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => goToClip(-1)}
+          className="h-11 w-11 rounded-full border-gold/40 bg-night/85 text-goldsoft backdrop-blur hover:bg-gold/15"
+          aria-label="Previous clip"
+        >
+          <ChevronUp aria-hidden="true" className="h-5 w-5" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => goToClip(1)}
+          className="h-11 w-11 rounded-full border-gold/40 bg-night/85 text-goldsoft backdrop-blur hover:bg-gold/15"
+          aria-label="Next clip"
+        >
+          <ChevronDown aria-hidden="true" className="h-5 w-5" />
+        </Button>
       </div>
     </main>
   )

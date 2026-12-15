@@ -1,6 +1,6 @@
 # Quranic Duas Library
 
-A mobile-first “Dua Reels” devotional library in the original night-manuscript format: near-black canvas, muted-gold ornament, vertical infinite scrolling, equal-weight shuffled clips, saved items, search, and context/source overlays. The app is text-only — it contains no audio playback or recitation features.
+A mobile-first “Dua Reels” devotional library in the original night-manuscript format: near-black canvas, muted-gold ornament, vertical infinite scrolling, equal-weight shuffled clips, saved items, search, previous/next clip navigation buttons, and context/source overlays. The app is text-only — it contains no audio playback or recitation features.
 
 ## Content split
 
