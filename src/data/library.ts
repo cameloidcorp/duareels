@@ -1,4 +1,4 @@
-export type TabId = 'duas' | 'verses' | 'hadith' | 'seerah' | 'scholars'
+export type TabId = 'duas' | 'verses' | 'prophetic' | 'seerah' | 'canonical'
 
 export type LibraryItem = {
   id: string
@@ -20,28 +20,28 @@ export type LibraryItem = {
 export const tabs: { id: TabId; label: string; description: string }[] = [
   {
     id: 'duas',
-    label: 'Quranic duas',
-    description: 'Duas taken directly from the Quran, with short background notes.',
+    label: 'Quranic Duas',
+    description: 'Supplications taken directly from the Quran, with full Arabic, translation, and short background notes.',
   },
   {
     id: 'verses',
-    label: 'Other verses',
-    description: 'Additional Quranic verses beyond the current dua selection.',
+    label: 'Other Quranic Verses',
+    description: 'Other Quranic verses beyond the dua selection: commands, teachings, reports, and warnings.',
   },
   {
-    id: 'hadith',
-    label: 'Hadith',
-    description: 'Twelve starter hadith clips in Arabic with original English translations, references, and grading notes.',
+    id: 'prophetic',
+    label: 'Prophetic Duas',
+    description: 'Duas and supplications the Prophet ﷺ made that are not found in the Quran, with full Arabic, original translation, source, and grading notes.',
   },
   {
     id: 'seerah',
-    label: 'Seerah & duas',
-    description: 'Twelve starter clips pairing Seerah moments with non-Quranic prophetic supplications, all equally weighted in the shuffle.',
+    label: 'Seerah & History',
+    description: 'Excerpts from the Seerah and from biographical and historical texts, with full Arabic, original translation, and context.',
   },
   {
-    id: 'scholars',
-    label: 'Scholars & history',
-    description: 'Twelve quoted passages from classical scholarship, spirituality, creed, governance, and history.',
+    id: 'canonical',
+    label: 'Canonical Works',
+    description: 'Excerpts, with accompanying explanation, from the canonical works of hadith, creed, spirituality, governance, and scholarship.',
   },
 ]
 
@@ -168,7 +168,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-bukhari-0001',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Actions are by intentions',
     original:
       'عن عمر بن الخطاب رضي الله عنه قال: سمعت رسول الله صلى الله عليه وسلم يقول: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله، ومن كانت هجرته لدنيا يصيبها أو امرأة يتزوجها فهجرته إلى ما هاجر إليه».',
@@ -184,7 +184,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-jibril',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'The Jibril hadith',
     original:
       'عن عمر رضي الله عنه قال: بينما نحن عند رسول الله صلى الله عليه وسلم ذات يوم إذ ظهر علينا رجل شديد بياض الثياب شديد سواد الشعر، لا يُرى عليه أثر السفر، ولا يعرفه منا أحد، حتى جلس إلى النبي صلى الله عليه وسلم فأسند ركبتيه إلى ركبتيه ووضع كفيه على فخذيه فقال: يا محمد أخبرني عن الإسلام. فقال رسول الله صلى الله عليه وسلم: أن تشهد أن لا إله إلا الله وأن محمدا رسول الله، وتقيم الصلاة، وتؤتي الزكاة، وتصوم رمضان، وتحج البيت إن استطعت إليه سبيلا. قال: صدقت. فعجبنا له: يسأله ويصدقه. قال: فأخبرني عن الإيمان. قال: أن تؤمن بالله وملائكته وكتبه ورسله واليوم الآخر وتؤمن بالقدر خيره وشره. قال: صدقت. قال: فأخبرني عن الإحسان. قال: أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك. قال: فأخبرني عن الساعة. قال: ما المسؤول عنها بأعلم من السائل. قال: فأخبرني عن أماراتها. قال: أن تلد الأمة ربتها، وأن ترى الحفاة العراة العالة رعاء الشاء يتطاولون في البنيان. ثم انطلق فلبثت مليا، فقال لي: يا عمر أتدري من السائل؟ قلت: الله ورسوله أعلم. قال: فإنه جبريل جاءكم يعلمكم دينكم.',
@@ -200,7 +200,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-nasiha',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Religion is sincere counsel',
     original:
       'عن تميم الداري رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «الدين النصيحة». قلنا: لمن يا رسول الله؟ قال: «لله ولكتابه ولرسوله ولأئمة المسلمين وعامتهم».',
@@ -216,7 +216,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-knowledge-path',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'A path to Paradise through knowledge',
     original:
       'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «من سلك طريقا يلتمس فيه علما سهل الله له به طريقا إلى الجنة، وما اجتمع قوم في بيت من بيوت الله يتلون كتاب الله ويتدارسونه بينهم إلا نزلت عليهم السكينة وغشيتهم الرحمة وحفتهم الملائكة وذكرهم الله فيمن عنده، ومن بطأ به عمله لم يسرع به نسبه».',
@@ -232,7 +232,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-neighbor',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Love for others what you love for yourself',
     original:
       'عن أبي حمزة أنس بن مالك رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه».',
@@ -248,7 +248,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-ghazali-ihya',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Worship and inward presence',
     original:
       'فإذن عماد الأعمال بالنيات فالعمل مفتقر إلى النية ليصير بها خيرا والنية في نفسها خير وإن تعذر العمل بعائق.',
@@ -263,7 +263,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-nawawi-riyad',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Modesty is part of faith',
     original:
       'عن ابن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم مر على رجل من الأنصار وهو يعظ أخاه في الحياء، فقال رسول الله صلى الله عليه وسلم: «دعه فإن الحياء من الإيمان».',
@@ -279,7 +279,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-tahawi-creed',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'A compact Sunni creed',
     original:
       'هذا بيان لعقيدة أهل السنة والجماعة، على مذهب فقهاء الملة أبي حنيفة النعمان بن ثابت الكوفي، وأبي يوسف يعقوب بن إبراهيم الأنصاري، وأبي عبد الله محمد بن الحسن الشيباني رضي الله عنهم أجمعين، وما هم عليه من أصول الدين، واعتقادهم لدين رب العالمين.',
@@ -294,7 +294,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-hikam-sincerity',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Deeds need the spirit of sincerity',
     original: 'الأعمال صور قائمة، وأرواحها وجود سر الإخلاص فيها.',
     translation:
@@ -307,7 +307,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-khaldun-muqaddima',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'History needs social context',
     original:
       'التاريخ في ظاهره لا يزيد على الإخبار، وفي باطنه نظر وتحقيق، وتعليل للكائنات ومبادئها، وعلم بكيفية وقوع الحوادث وأسبابها.',
@@ -322,7 +322,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-mawardi-imama',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Why authority exists',
     original: 'الإمامة موضوعة لخلافة النبوة في حراسة الدين وسياسة الدنيا.',
     translation:
@@ -335,7 +335,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-self-control',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Strength is self-control',
     original:
       'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «ليس الشديد بالصرعة إنما الشديد الذي يملك نفسه عند الغضب».',
@@ -351,7 +351,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-safe-tongue-hand',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Safety from tongue and hand',
     original:
       'عن عبد الله بن عمرو رضي الله عنهما أن النبي صلى الله عليه وسلم قال: «المسلم من سلم المسلمون من لسانه ويده، والمهاجر من هجر ما حرم الله».',
@@ -367,7 +367,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-speak-good',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Speak good or remain silent',
     original:
       'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت».',
@@ -383,7 +383,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-ease',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Make things easy',
     original:
       'عن أنس بن مالك رضي الله عنه أن النبي صلى الله عليه وسلم قال: «يسرا ولا تعسرا، وبشرا ولا تنفرا».',
@@ -399,7 +399,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-gentleness',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Allah loves gentleness',
     original:
       'عن عائشة رضي الله عنها أن رسول الله صلى الله عليه وسلم قال: «إن الله رفيق يحب الرفق في الأمر كله».',
@@ -415,7 +415,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-mercy-people',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Mercy for people',
     original:
       'عن جرير بن عبد الله رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «من لا يرحم الناس لا يرحمه الله».',
@@ -431,7 +431,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'had-purity-half-faith',
-    tab: 'hadith',
+    tab: 'canonical',
     title: 'Purity, praise, prayer, and perseverance',
     original:
       'عن أبي مالك الأشعري رضي الله عنه قال: قال رسول الله صلى الله عليه وسلم: «الطهور شطر الإيمان، والحمد لله تملأ الميزان، وسبحان الله والحمد لله تملآن ما بين السماء والأرض، والصلاة نور، والصدقة برهان، والصبر ضياء، والقرآن حجة لك أو عليك، كل الناس يغدو فبائع نفسه فمعتقها أو موبقها».',
@@ -447,7 +447,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-sahl-sincerity',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Sahl’s definition of sincerity',
     original: 'وقال سهل رحمه الله تعالى: الإخلاص أن يكون سكون العبد وحركاته لله تعالى خاصة.',
     translation:
@@ -461,7 +461,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-susi-sincerity',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Losing sight of sincerity',
     original:
       'وقال السوسي: الإخلاص فقد رؤية الإخلاص فإن من شاهد في إخلاصه الإخلاص فقد احتاج إخلاصه إلى إخلاص.',
@@ -476,7 +476,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-ruwaym-sincerity',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'No reward from either abode',
     original: 'وقال رويم: الإخلاص في العمل هو أن لا يريد صاحبه عليه عوضا في الدارين.',
     translation:
@@ -490,7 +490,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-muhasibi-sincerity',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Removing creation from the dealing',
     original: 'وقال المحاسبي: الإخلاص هو إخراج الخلق عن معاملة الرب.',
     translation:
@@ -504,7 +504,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-fudayl-sincerity',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Protected from both showing off and association',
     original:
       'وقال الفضيل: ترك العمل من أجل الناس رياء، والعمل من أجل الناس شرك، والإخلاص أن يعافيك الله منهما.',
@@ -519,7 +519,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'sch-tahawi-faith',
-    tab: 'scholars',
+    tab: 'canonical',
     title: 'Faith is tongue and heart',
     original: 'والإيمان إقرار باللسان وتصديق بالقلب.',
     translation: 'Faith is affirmation with the tongue and affirmation with the heart.',
@@ -634,7 +634,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'pdua-refuge-distress',
-    tab: 'seerah',
+    tab: 'prophetic',
     title: 'Refuge from worry, grief, and helplessness',
     kind: 'Prophetic dua',
     original:
@@ -651,7 +651,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'pdua-five-protections',
-    tab: 'seerah',
+    tab: 'prophetic',
     title: 'The five protections of Sa‘d',
     kind: 'Prophetic dua',
     original:
@@ -668,7 +668,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'pdua-istikhara',
-    tab: 'seerah',
+    tab: 'prophetic',
     title: 'The Istikhara prayer for decisions',
     kind: 'Prophetic dua',
     original:
@@ -685,7 +685,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'pdua-repentance-abu-bakr',
-    tab: 'seerah',
+    tab: 'prophetic',
     title: 'A repentance dua taught to Abu Bakr',
     kind: 'Prophetic dua',
     original:
@@ -702,7 +702,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'pdua-healing',
-    tab: 'seerah',
+    tab: 'prophetic',
     title: 'The prophetic dua for healing',
     kind: 'Prophetic dua',
     original:
@@ -719,7 +719,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     id: 'pdua-evening-protection',
-    tab: 'seerah',
+    tab: 'prophetic',
     title: 'The evening supplication of Ibn Mas‘ud',
     kind: 'Prophetic dua',
     original:
@@ -738,7 +738,8 @@ export const libraryItems: LibraryItem[] = [
 
 export const sourcePolicy = [
   'Arabic Quran and classical texts are treated as primary public-domain sources after edition verification.',
-  'English translations in the hadith, scholars, and Seerah & prophetic-dua starter packs are original app copy, not copied translations.',
+  'English translations and teaching notes in the Prophetic Duas, Seerah & History, and Canonical Works sections are original app copy, not copied translations.',
+  'Source files uploaded for a section are used only to generate clips; they are not exposed inside the app as a downloadable source library.',
   'Long Seerah narrations may appear as clearly labeled focused excerpts so the cards stay readable while remaining traceable to the source.',
   'Modern translations, commentaries, and site data must be licensed, API-compliant, or used only as short attributed excerpts.',
   'Hadith outside the Sahihayn must carry grading notes and must not be presented as fiqh rulings.',

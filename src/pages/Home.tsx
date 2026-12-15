@@ -7,8 +7,6 @@ import {
   Landmark,
   MessageSquare,
   MoonStar,
-  Pause,
-  Play,
   ScrollText,
   Search,
   Shuffle,
@@ -24,15 +22,14 @@ const noFavorites: string[] = []
 const tabIcons: Record<TabId, typeof BookOpen> = {
   duas: BookOpen,
   verses: ScrollText,
-  hadith: MessageSquare,
+  prophetic: MessageSquare,
   seerah: MoonStar,
-  scholars: Landmark,
+  canonical: Landmark,
 }
 
 type DuaVerse = {
   n: number
   t: string
-  au?: string
 }
 
 type DuaEntry = {
@@ -145,10 +142,8 @@ export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [duaItems, setDuaItems] = useState<FeedItem[]>([])
   const [duaError, setDuaError] = useState<string | null>(null)
-  const [playingKey, setPlayingKey] = useState<string | null>(null)
   const [shuffleRound, setShuffleRound] = useState(0)
   const feedRef = useRef<HTMLDivElement | null>(null)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
   const adjustingRef = useRef(false)
 
   useEffect(() => {
@@ -170,12 +165,6 @@ export default function Home() {
       })
     return () => {
       cancelled = true
-    }
-  }, [])
-
-  useEffect(() => {
-    return () => {
-      audioRef.current?.pause()
     }
   }, [])
 
@@ -237,23 +226,6 @@ export default function Home() {
     })
   }, [activeTab, deck])
 
-  function stopAudio() {
-    audioRef.current?.pause()
-    audioRef.current = null
-    setPlayingKey(null)
-  }
-
-  function playVerse(itemKey: string, verse: DuaVerse) {
-    if (!verse.au) return
-    audioRef.current?.pause()
-    const audio = new Audio(verse.au)
-    audioRef.current = audio
-    setPlayingKey(`${itemKey}:${verse.n}`)
-    audio.onended = () => setPlayingKey((current) => (current === `${itemKey}:${verse.n}` ? null : current))
-    audio.onerror = () => setPlayingKey(null)
-    void audio.play().catch(() => setPlayingKey(null))
-  }
-
   function toggleFavorite(key: string) {
     setFavorites((previous) => (previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]))
   }
@@ -274,7 +246,6 @@ export default function Home() {
   }
 
   function reshuffle() {
-    stopAudio()
     setOpenId(null)
     setCurrentIndex(0)
     setShuffleRound((round) => round + 1)
@@ -405,7 +376,6 @@ export default function Home() {
                   key={tab.id}
                   type="button"
                   onClick={() => {
-                    stopAudio()
                     setActiveTab(tab.id)
                   }}
                   aria-pressed={active}
@@ -506,31 +476,6 @@ export default function Home() {
                       {item.translation ? <span className="font-bold text-gold">Teaching note: </span> : null}
                       {item.summary}
                     </p>
-
-                    {item.verses?.some((verse) => verse.au) ? (
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => playVerse(item.key, item.verses![0])}
-                          className="min-h-10 border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
-                        >
-                          <Play aria-hidden="true" className="mr-2 h-4 w-4 text-gold" />
-                          Play first verse
-                        </Button>
-                        {playingKey?.startsWith(item.key) ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={stopAudio}
-                            className="min-h-10 border-gold/40 bg-transparent text-goldsoft hover:bg-gold/10"
-                          >
-                            <Pause aria-hidden="true" className="mr-2 h-4 w-4 text-gold" />
-                            Stop audio
-                          </Button>
-                        ) : null}
-                      </div>
-                    ) : null}
 
                     <div className="mt-4 flex flex-wrap gap-2">
                       {item.tags.map((tag) => (

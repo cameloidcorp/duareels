@@ -1,5 +1,5 @@
-const CACHE_NAME = 'quranic-duas-library-v12'
-const ASSET_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|otf|webmanifest|json|mp3)$/i
+const CACHE_NAME = 'quranic-duas-library-v13'
+const ASSET_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|otf|webmanifest|json)$/i
 const BASE_URL = self.registration.scope
 const PRECACHE = [
   'manifest-white-bold-noring.webmanifest',
@@ -9,7 +9,6 @@ const PRECACHE = [
   'icons/icon-white-bold-noring-512.png',
   'icons/icon-white-bold-noring-maskable-512.png',
   'data/duas.json',
-  'data/surahs.json',
 ]
 
 function assetUrl(path) {
