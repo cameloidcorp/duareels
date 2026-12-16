@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   BookOpen,
   Bookmark,
@@ -20,6 +20,11 @@ import { libraryItems, tabs, type TabId } from '@/data/library'
 
 const favoritesKey = 'quranic-duas-library-favorites'
 const noFavorites: string[] = []
+
+const WINDOW = 21
+const MIDDLE = 10
+const MARGIN = 5
+const REANCHOR_ROUNDS = 1000
 
 const tabIcons: Record<TabId, typeof BookOpen> = {
   duas: BookOpen,
@@ -50,6 +55,17 @@ type DuaEntry = {
   speaker?: string
   concerns?: string
   context: string
+}
+
+type QuranClip = {
+  id: string
+  s: number
+  v: number
+  surahEn: string
+  surahTr: string
+  rev: string
+  t: string
+  en: string
 }
 
 type FeedItem = {
@@ -137,6 +153,23 @@ function mapLibrary(item: (typeof libraryItems)[number]): FeedItem {
   }
 }
 
+function mapQuranVerse(clip: QuranClip): FeedItem {
+  return {
+    key: clip.id,
+    title: `${clip.surahEn} · ${clip.s}:${clip.v}`,
+    source: `Quran ${clip.s}:${clip.v}`,
+    sourceUrl: `https://quran.com/${clip.s}/${clip.v}`,
+    summary: 'Full-Quran set: standard Arabic text with Pickthall’s public-domain translation. This verse has no treasury analysis.',
+    context: `${clip.surahEn} (${clip.surahTr}) is a ${clip.rev} surah; this is verse ${clip.v}. Part of the full-Quran coverage: every ayah appears exactly once across the two Quran tabs.`,
+    license:
+      'Arabic: verified digital text from the Tanzil project (CC BY 3.0) of the public-domain Quranic text. Translation: Muhammad Marmaduke Pickthall, The Meaning of the Glorious Koran (1930), public domain.',
+    seal: 'Quranic verse',
+    tags: [clip.surahEn, clip.surahTr, clip.rev],
+    verses: [{ n: clip.v, t: clip.t }],
+    translation: clip.en,
+  }
+}
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabId>('duas')
   const [query, setQuery] = useState('')
@@ -146,10 +179,15 @@ export default function Home() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [duaItems, setDuaItems] = useState<FeedItem[]>([])
+  const [quranItems, setQuranItems] = useState<FeedItem[]>([])
+  const [dataLoaded, setDataLoaded] = useState(false)
   const [duaError, setDuaError] = useState<string | null>(null)
   const [shuffleRound, setShuffleRound] = useState(0)
+  const [firstVirtual, setFirstVirtual] = useState(0)
   const feedRef = useRef<HTMLDivElement | null>(null)
   const adjustingRef = useRef(false)
+  const scrollTickRef = useRef(false)
+  const pendingRef = useRef<{ v: number; r: number } | null>(null)
 
   useEffect(() => {
     window.localStorage.setItem(favoritesKey, JSON.stringify(favorites))
@@ -157,16 +195,24 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false
-    fetch('data/duas.json')
-      .then((response) => {
+    Promise.all([
+      fetch('data/duas.json').then((response) => {
         if (!response.ok) throw new Error(`Failed to load duas: ${response.status}`)
         return response.json() as Promise<DuaEntry[]>
-      })
-      .then((entries) => {
-        if (!cancelled) setDuaItems(entries.map(mapDua))
+      }),
+      fetch('data/quran-full.json').then((response) => {
+        if (!response.ok) throw new Error(`Failed to load the full-Quran set: ${response.status}`)
+        return response.json() as Promise<QuranClip[]>
+      }),
+    ])
+      .then(([entries, clips]) => {
+        if (cancelled) return
+        setDuaItems(entries.map(mapDua))
+        setQuranItems(clips.map(mapQuranVerse))
+        setDataLoaded(true)
       })
       .catch((error: unknown) => {
-        if (!cancelled) setDuaError(error instanceof Error ? error.message : 'Failed to load duas')
+        if (!cancelled) setDuaError(error instanceof Error ? error.message : 'Failed to load Quran data')
       })
     return () => {
       cancelled = true
@@ -175,9 +221,10 @@ export default function Home() {
 
   const baseItems = useMemo(() => {
     if (activeTab === 'duas') return duaItems.filter((item) => item.seal === 'Recommended Supplication')
-    if (activeTab === 'verses') return duaItems.filter((item) => item.seal && item.seal !== 'Recommended Supplication')
+    if (activeTab === 'verses')
+      return [...duaItems.filter((item) => item.seal && item.seal !== 'Recommended Supplication'), ...quranItems]
     return libraryItems.filter((item) => item.tab === activeTab).map(mapLibrary)
-  }, [activeTab, duaItems])
+  }, [activeTab, duaItems, quranItems])
 
   const favoritesForFilter = favoritesOnly ? favorites : noFavorites
 
@@ -209,28 +256,38 @@ export default function Home() {
     return shuffleUniform(filtered)
   }, [baseItems, favoritesForFilter, favoritesOnly, query, shuffleRound])
 
-  const renderItems = useMemo(
-    () =>
-      [0, 1, 2].flatMap((cycle) =>
-        deck.map((item, index) => ({ item, renderKey: `${item.key}::${cycle}`, itemIndex: index })),
-      ),
-    [deck],
-  )
+  const renderItems = useMemo(() => {
+    if (deck.length === 0) return [] as { item: FeedItem; virtual: number; deckIndex: number }[]
+    const items = [] as { item: FeedItem; virtual: number; deckIndex: number }[]
+    for (let i = 0; i < WINDOW; i += 1) {
+      const virtual = firstVirtual + i
+      const deckIndex = ((virtual % deck.length) + deck.length) % deck.length
+      items.push({ item: deck[deckIndex], virtual, deckIndex })
+    }
+    return items
+  }, [deck, firstVirtual])
 
   useEffect(() => {
     setOpenId(null)
     setCurrentIndex(0)
+    const start = deck.length > 0 ? deck.length * REANCHOR_ROUNDS - MIDDLE : 0
+    pendingRef.current = deck.length > 0 ? { v: start + MIDDLE, r: 0 } : null
+    setFirstVirtual(start)
+  }, [deck])
+
+  useLayoutEffect(() => {
     const feed = feedRef.current
-    if (!feed) return
+    const pending = pendingRef.current
+    if (!feed || !pending || deck.length === 0) return
+    pendingRef.current = null
     adjustingRef.current = true
+    const el = feed.querySelector(`article[data-virtual="${pending.v}"]`)
+    if (el) feed.scrollTo({ top: (el as HTMLElement).offsetTop + pending.r, behavior: 'auto' })
+    setCurrentIndex(((pending.v % deck.length) + deck.length) % deck.length)
     requestAnimationFrame(() => {
-      const metrics = getCycleMetrics(feed)
-      feed.scrollTo({ top: metrics ? metrics.start : 0, behavior: 'auto' })
-      requestAnimationFrame(() => {
-        adjustingRef.current = false
-      })
+      adjustingRef.current = false
     })
-  }, [activeTab, deck])
+  }, [renderItems, deck.length])
 
   function toggleFavorite(key: string) {
     setFavorites((previous) => (previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]))
@@ -259,70 +316,50 @@ export default function Home() {
 
   function goToClip(direction: 1 | -1) {
     const feed = feedRef.current
-    if (!feed) return
+    if (!feed || deck.length === 0) return
     const articles = Array.from(feed.querySelectorAll('article'))
     if (articles.length === 0) return
     const top = feed.scrollTop
-    let index = articles.findIndex((article, i) => {
+    let pos = articles.findIndex((article, i) => {
       const next = articles[i + 1]
       return top >= article.offsetTop - 8 && (!next || top < next.offsetTop - 8)
     })
-    if (index === -1) {
-      const stride = articles.length > 1 ? articles[1].offsetTop - articles[0].offsetTop : feed.clientHeight
-      index = Math.max(0, Math.min(articles.length - 1, Math.round(top / stride)))
+    if (pos === -1) pos = top < articles[0].offsetTop ? 0 : articles.length - 1
+    const targetPos = pos + direction
+    if (targetPos >= 0 && targetPos < articles.length) {
+      feed.scrollTo({ top: (articles[targetPos] as HTMLElement).offsetTop, behavior: 'smooth' })
+    } else {
+      pendingRef.current = { v: firstVirtual + targetPos, r: 0 }
+      setFirstVirtual((value) => value + targetPos - MIDDLE)
     }
-    const target = articles[Math.max(0, Math.min(articles.length - 1, index + direction))]
-    feed.scrollTo({ top: target.offsetTop, behavior: 'smooth' })
   }
 
-  function getCycleMetrics(feed: HTMLDivElement) {
-    const articles = feed.querySelectorAll('article')
-    if (deck.length === 0 || articles.length <= deck.length * 2) return null
-    const start = articles[deck.length].offsetTop
-    const end = articles[deck.length * 2].offsetTop
-    return { start, cycleHeight: end - start }
-  }
-
-  function updateCurrentIndex(feed: HTMLDivElement) {
-    if (deck.length === 0) {
-      setCurrentIndex(0)
-      return
-    }
+  function reconcileScroll() {
+    const feed = feedRef.current
+    if (!feed || deck.length === 0) return
     const articles = Array.from(feed.querySelectorAll('article'))
-    if (articles.length === 0) {
-      setCurrentIndex(0)
-      return
-    }
+    if (articles.length === 0) return
     const top = feed.scrollTop
-    let index = articles.findIndex((article, i) => {
+    let pos = articles.findIndex((article, i) => {
       const next = articles[i + 1]
       return top >= article.offsetTop - 8 && (!next || top < next.offsetTop - 8)
     })
-    if (index === -1) index = 0
-    setCurrentIndex(index % deck.length)
+    if (pos === -1) pos = top < articles[0].offsetTop ? 0 : articles.length - 1
+    const virtual = firstVirtual + pos
+    setCurrentIndex(((virtual % deck.length) + deck.length) % deck.length)
+    if (pos < MARGIN || pos > articles.length - 1 - MARGIN) {
+      pendingRef.current = { v: virtual, r: top - (articles[pos] as HTMLElement).offsetTop }
+      setFirstVirtual((value) => value + pos - MIDDLE)
+    }
   }
 
   function handleScroll() {
-    const feed = feedRef.current
-    if (!feed || deck.length === 0 || adjustingRef.current) return
-    const metrics = getCycleMetrics(feed)
-    if (!metrics || metrics.cycleHeight <= 0) return
-
-    if (feed.scrollTop >= metrics.start + metrics.cycleHeight || feed.scrollTop < metrics.start) {
-      adjustingRef.current = true
-      const nextTop =
-        feed.scrollTop >= metrics.start + metrics.cycleHeight
-          ? feed.scrollTop - metrics.cycleHeight
-          : feed.scrollTop + metrics.cycleHeight
-      feed.scrollTo({ top: nextTop, behavior: 'auto' })
-      requestAnimationFrame(() => {
-        adjustingRef.current = false
-        updateCurrentIndex(feed)
-      })
-      return
-    }
-
-    updateCurrentIndex(feed)
+    if (adjustingRef.current || scrollTickRef.current) return
+    scrollTickRef.current = true
+    requestAnimationFrame(() => {
+      scrollTickRef.current = false
+      reconcileScroll()
+    })
   }
 
   const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0]
@@ -427,19 +464,26 @@ export default function Home() {
         className="h-dvh overflow-y-auto pt-[190px] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:pt-[132px]"
         aria-label={`${activeTabMeta.label} feed`}
       >
-        {activeTab === 'duas' && duaError ? (
+        {(activeTab === 'duas' || activeTab === 'verses') && duaError ? (
           <section className="flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center px-4">
             <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
-              <h2 className="text-2xl font-bold">Could not load the dua treasury</h2>
+              <h2 className="text-2xl font-bold">Could not load the Quran library</h2>
               <p className="mt-3 text-goldsoft/70">{duaError}</p>
             </div>
           </section>
+        ) : (activeTab === 'duas' || activeTab === 'verses') && !dataLoaded ? (
+          <section className="flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center px-4">
+            <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
+              <h2 className="text-2xl font-bold">Loading the library…</h2>
+              <p className="mt-3 text-goldsoft/70">Preparing the full-Quran set and the treasury clips.</p>
+            </div>
+          </section>
         ) : deck.length ? (
-          renderItems.map(({ item, renderKey, itemIndex }) => {
+          renderItems.map(({ item, virtual, deckIndex }) => {
             const saved = favorites.includes(item.key)
             const open = openId === item.key
             return (
-              <article key={renderKey} className="relative flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center overflow-hidden px-4 py-8">
+              <article key={virtual} data-virtual={virtual} className="relative flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center overflow-hidden px-4 py-8">
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
                   <div className="h-[420px] w-[420px] opacity-20">
                     <div className="absolute inset-0 rotate-45 border border-gold/40" />
@@ -452,7 +496,7 @@ export default function Home() {
                   <div className="mb-3 flex items-center justify-between gap-3 text-xs text-goldsoft/70">
                     <span>{activeTabMeta.label}</span>
                     <span>
-                      {itemIndex + 1} of {deck.length}
+                      {deckIndex + 1} of {deck.length}
                     </span>
                   </div>
 
