@@ -59,10 +59,14 @@
     {
      "file": "boe-02.json",
      "count": 227
+    },
+    {
+     "file": "ashqar-01.json",
+     "count": 127
     }
    ],
-   "clips": 5856,
-   "bytes": 31512116
+   "clips": 5983,
+   "bytes": 32372619
   },
   "canonical": {
    "files": [
@@ -239,6 +243,14 @@
      "count": 69
     },
     {
+     "file": "tafsir-01.json",
+     "count": 250
+    },
+    {
+     "file": "tafsir-02.json",
+     "count": 51
+    },
+    {
      "file": "fazail-quran-01.json",
      "count": 33
     },
@@ -267,8 +279,8 @@
      "count": 8
     }
    ],
-   "clips": 35280,
-   "bytes": 70124436
+   "clips": 35581,
+   "bytes": 84877375
   },
   "encyclopedia": {
    "files": [

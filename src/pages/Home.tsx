@@ -117,6 +117,8 @@ const sealLabels: Record<string, string> = {
   'prophetic-dua': 'Prophetic Dua',
   history: 'Seerah & History',
   fiqh: 'Fiqh Manual',
+  tafsir: 'Tafsir',
+  creed: 'Islamic Creed',
   devotional: "Faza'il-e-A'maal",
   encyclopedia: 'Encyclopedia',
   mythology: 'Mythology',
