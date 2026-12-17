@@ -1,0 +1,464 @@
+{
+ "tabs": {
+  "prophetic": {
+   "files": [
+    {
+     "file": "pduas-01.json",
+     "count": 1000
+    },
+    {
+     "file": "pduas-02.json",
+     "count": 1000
+    },
+    {
+     "file": "pduas-03.json",
+     "count": 129
+    }
+   ],
+   "clips": 2129,
+   "bytes": 7519060
+  },
+  "seerah": {
+   "files": [
+    {
+     "file": "tabari-01.json",
+     "count": 1000
+    },
+    {
+     "file": "tabari-02.json",
+     "count": 1000
+    },
+    {
+     "file": "tabari-03.json",
+     "count": 1000
+    },
+    {
+     "file": "tabari-04.json",
+     "count": 1000
+    },
+    {
+     "file": "tabari-05.json",
+     "count": 939
+    },
+    {
+     "file": "sira-01.json",
+     "count": 227
+    },
+    {
+     "file": "bidaya-01.json",
+     "count": 146
+    },
+    {
+     "file": "sahaba-01.json",
+     "count": 67
+    },
+    {
+     "file": "boe-01.json",
+     "count": 250
+    },
+    {
+     "file": "boe-02.json",
+     "count": 227
+    }
+   ],
+   "clips": 5856,
+   "bytes": 31512116
+  },
+  "canonical": {
+   "files": [
+    {
+     "file": "hadith-bukhari-01.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-02.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-03.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-04.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-05.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-06.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-07.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-bukhari-08.json",
+     "count": 589
+    },
+    {
+     "file": "hadith-muslim-01.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-02.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-03.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-04.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-05.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-06.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-07.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-muslim-08.json",
+     "count": 563
+    },
+    {
+     "file": "hadith-abudawud-01.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-abudawud-02.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-abudawud-03.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-abudawud-04.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-abudawud-05.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-abudawud-06.json",
+     "count": 274
+    },
+    {
+     "file": "hadith-nasai-01.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-nasai-02.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-nasai-03.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-nasai-04.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-nasai-05.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-nasai-06.json",
+     "count": 765
+    },
+    {
+     "file": "hadith-tirmidhi-01.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-tirmidhi-02.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-tirmidhi-03.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-tirmidhi-04.json",
+     "count": 998
+    },
+    {
+     "file": "hadith-ibnmajah-01.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-ibnmajah-02.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-ibnmajah-03.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-ibnmajah-04.json",
+     "count": 1000
+    },
+    {
+     "file": "hadith-ibnmajah-05.json",
+     "count": 343
+    },
+    {
+     "file": "fiqh-quduri-01.json",
+     "count": 62
+    },
+    {
+     "file": "fiqh-hidayah-v1-01.json",
+     "count": 65
+    },
+    {
+     "file": "fiqh-hidayah-01.json",
+     "count": 59
+    },
+    {
+     "file": "fiqh-hidayah-v1-01.json",
+     "count": 65
+    },
+    {
+     "file": "fiqh-nuridah-01.json",
+     "count": 246
+    },
+    {
+     "file": "fiqh-maraqi-01.json",
+     "count": 69
+    },
+    {
+     "file": "fazail-quran-01.json",
+     "count": 33
+    },
+    {
+     "file": "fazail-salaat-01.json",
+     "count": 44
+    },
+    {
+     "file": "fazail-zikr-01.json",
+     "count": 75
+    },
+    {
+     "file": "fazail-tabligh-01.json",
+     "count": 7
+    },
+    {
+     "file": "fazail-ramadhan-01.json",
+     "count": 5
+    },
+    {
+     "file": "fazail-degen-01.json",
+     "count": 10
+    },
+    {
+     "file": "fazail-sixfund-01.json",
+     "count": 8
+    }
+   ],
+   "clips": 35280,
+   "bytes": 70124436
+  },
+  "encyclopedia": {
+   "files": [
+    {
+     "file": "gale-01.json",
+     "count": 250
+    },
+    {
+     "file": "gale-02.json",
+     "count": 250
+    },
+    {
+     "file": "gale-03.json",
+     "count": 250
+    },
+    {
+     "file": "gale-04.json",
+     "count": 250
+    },
+    {
+     "file": "gale-05.json",
+     "count": 250
+    },
+    {
+     "file": "gale-06.json",
+     "count": 250
+    },
+    {
+     "file": "gale-07.json",
+     "count": 250
+    },
+    {
+     "file": "gale-08.json",
+     "count": 250
+    },
+    {
+     "file": "gale-09.json",
+     "count": 250
+    },
+    {
+     "file": "gale-10.json",
+     "count": 250
+    },
+    {
+     "file": "gale-11.json",
+     "count": 250
+    },
+    {
+     "file": "gale-12.json",
+     "count": 250
+    },
+    {
+     "file": "gale-13.json",
+     "count": 250
+    },
+    {
+     "file": "gale-14.json",
+     "count": 250
+    },
+    {
+     "file": "gale-15.json",
+     "count": 67
+    },
+    {
+     "file": "moar-01.json",
+     "count": 231
+    },
+    {
+     "file": "moar-02.json",
+     "count": 157
+    },
+    {
+     "file": "relworld-01.json",
+     "count": 250
+    },
+    {
+     "file": "relworld-02.json",
+     "count": 250
+    },
+    {
+     "file": "relworld-03.json",
+     "count": 250
+    },
+    {
+     "file": "relworld-04.json",
+     "count": 250
+    },
+    {
+     "file": "relworld-05.json",
+     "count": 226
+    },
+    {
+     "file": "scirel-01.json",
+     "count": 250
+    },
+    {
+     "file": "scirel-02.json",
+     "count": 250
+    },
+    {
+     "file": "scirel-03.json",
+     "count": 4
+    },
+    {
+     "file": "larousse-01.json",
+     "count": 186
+    },
+    {
+     "file": "sharpe-01.json",
+     "count": 250
+    },
+    {
+     "file": "sharpe-02.json",
+     "count": 250
+    },
+    {
+     "file": "sharpe-03.json",
+     "count": 71
+    },
+    {
+     "file": "brit-01.json",
+     "count": 250
+    },
+    {
+     "file": "brit-02.json",
+     "count": 250
+    },
+    {
+     "file": "brit-03.json",
+     "count": 250
+    },
+    {
+     "file": "brit-04.json",
+     "count": 250
+    },
+    {
+     "file": "brit-05.json",
+     "count": 250
+    },
+    {
+     "file": "brit-06.json",
+     "count": 250
+    },
+    {
+     "file": "brit-07.json",
+     "count": 250
+    },
+    {
+     "file": "brit-08.json",
+     "count": 250
+    },
+    {
+     "file": "brit-09.json",
+     "count": 250
+    },
+    {
+     "file": "brit-10.json",
+     "count": 250
+    },
+    {
+     "file": "brit-11.json",
+     "count": 250
+    },
+    {
+     "file": "brit-12.json",
+     "count": 250
+    },
+    {
+     "file": "brit-13.json",
+     "count": 250
+    },
+    {
+     "file": "brit-14.json",
+     "count": 250
+    },
+    {
+     "file": "brit-15.json",
+     "count": 71
+    },
+    {
+     "file": "dkmyth-01.json",
+     "count": 161
+    },
+    {
+     "file": "dkrel-01.json",
+     "count": 34
+    }
+   ],
+   "clips": 10208,
+   "bytes": 96974185
+  }
+ }
+}

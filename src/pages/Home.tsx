@@ -16,7 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { libraryItems, tabs, type TabId } from '@/data/library'
+import { tabs, type TabId } from '@/data/library'
 
 const favoritesKey = 'quranic-duas-library-favorites'
 const noFavorites: string[] = []
@@ -86,6 +86,78 @@ type FeedItem = {
   translation?: string
   excerpt?: string
   verses?: DuaVerse[]
+  searchText?: string
+}
+
+type ShardClip = {
+  id: string
+  collection: string
+  author?: string
+  book?: string
+  bookName?: string
+  ref: string
+  narrator?: string
+  text: string
+  arabic?: string
+  duaText?: string
+  duaArabic?: string
+  prophetSaid?: string
+  grades?: { scholar: string; grade: string }[]
+  type?: string
+  title?: string
+}
+
+type ShardManifest = {
+  tabs: Partial<Record<TabId, { files: { file: string; count: number }[]; clips: number }>>
+}
+
+const shardTabs: TabId[] = ['prophetic', 'seerah', 'canonical', 'encyclopedia']
+
+const sealLabels: Record<string, string> = {
+  'prophetic-dua': 'Prophetic Dua',
+  history: 'Seerah & History',
+  fiqh: 'Fiqh Manual',
+  devotional: "Faza'il-e-A'maal",
+  encyclopedia: 'Encyclopedia',
+  mythology: 'Mythology',
+  'visual-essay': 'Visual Essay',
+}
+
+function mapShard(clip: ShardClip): FeedItem {
+  const seal = sealLabels[clip.type ?? ''] ?? 'Hadith'
+  const title = clip.title ?? clip.bookName ?? clip.ref
+  const grade = clip.grades?.length
+    ? clip.grades.map((g) => (g.scholar && g.scholar !== '—' ? `${g.scholar}: ${g.grade}` : g.grade)).join('; ')
+    : undefined
+  const summary = clip.narrator
+    ? `Reported by ${clip.narrator}.${clip.prophetSaid === 'True' ? ' The Prophet ﷺ said this.' : ''}`
+    : `From ${clip.collection}.`
+  const contextParts = [
+    clip.collection,
+    clip.author ?? '',
+    clip.book && clip.book !== 'None' ? `Book ${clip.book}${clip.bookName ? `: ${clip.bookName}` : ''}` : '',
+    clip.ref,
+  ].filter(Boolean)
+  const tags = [clip.collection, seal].filter(Boolean)
+  const arabic = clip.duaArabic && clip.duaArabic.length < (clip.arabic?.length ?? 0) ? clip.duaArabic : clip.arabic
+  const searchText = [title, clip.ref, clip.collection, clip.text, clip.duaText ?? '', arabic ?? '', contextParts.join(' ')]
+    .join(' ')
+    .toLowerCase()
+  return {
+    key: clip.id,
+    title,
+    source: clip.ref,
+    summary,
+    context: contextParts.join('\n'),
+    license: 'Personal-use library copy compiled from your private source collection; not for redistribution.',
+    grade,
+    seal,
+    tags,
+    arabic,
+    translation: clip.duaText,
+    excerpt: clip.text,
+    searchText,
+  }
 }
 
 function randomUnit() {
@@ -134,25 +206,6 @@ function mapDua(entry: DuaEntry): FeedItem {
   }
 }
 
-function mapLibrary(item: (typeof libraryItems)[number]): FeedItem {
-  return {
-    key: item.id,
-    title: item.title,
-    source: item.source,
-    sourceUrl: item.sourceUrl,
-    summary: item.summary,
-    context: item.context,
-    license: item.license,
-    grade: item.grade,
-    seal: item.kind ?? item.grade,
-    tags: item.tags,
-    arabic: item.arabic,
-    original: item.original,
-    translation: item.translation,
-    excerpt: item.excerpt,
-  }
-}
-
 function mapQuranVerse(clip: QuranClip): FeedItem {
   return {
     key: clip.id,
@@ -182,6 +235,12 @@ export default function Home() {
   const [quranItems, setQuranItems] = useState<FeedItem[]>([])
   const [dataLoaded, setDataLoaded] = useState(false)
   const [duaError, setDuaError] = useState<string | null>(null)
+  const [shardItems, setShardItems] = useState<Partial<Record<TabId, FeedItem[]>>>({})
+  const [shardProgress, setShardProgress] = useState<{ tab: TabId; loaded: number; total: number } | null>(null)
+  const [shardError, setShardError] = useState<string | null>(null)
+  const [shardRetry, setShardRetry] = useState(0)
+  const manifestRef = useRef<Promise<ShardManifest> | null>(null)
+  const requestedRef = useRef<Set<TabId>>(new Set())
   const [shuffleRound, setShuffleRound] = useState(0)
   const [firstVirtual, setFirstVirtual] = useState(0)
   const feedRef = useRef<HTMLDivElement | null>(null)
@@ -223,8 +282,58 @@ export default function Home() {
     if (activeTab === 'duas') return duaItems.filter((item) => item.seal === 'Recommended Supplication')
     if (activeTab === 'verses')
       return [...duaItems.filter((item) => item.seal && item.seal !== 'Recommended Supplication'), ...quranItems]
-    return libraryItems.filter((item) => item.tab === activeTab).map(mapLibrary)
-  }, [activeTab, duaItems, quranItems])
+    return shardItems[activeTab] ?? []
+  }, [activeTab, duaItems, quranItems, shardItems])
+
+  useEffect(() => {
+    if (!shardTabs.includes(activeTab) || requestedRef.current.has(activeTab)) return
+    requestedRef.current.add(activeTab)
+    const tab = activeTab
+    let cancelled = false
+    if (!manifestRef.current) {
+      manifestRef.current = fetch('data/shards/manifest.json').then((response) => {
+        if (!response.ok) throw new Error(`Failed to load the shard manifest: ${response.status}`)
+        return response.json() as Promise<ShardManifest>
+      })
+    }
+    manifestRef.current
+      .then(async (manifest) => {
+        const entry = manifest.tabs[tab]
+        if (!entry) throw new Error('This tab has no shard data yet')
+        const total = entry.files.length
+        const results: ShardClip[][] = new Array(total)
+        let loaded = 0
+        setShardProgress({ tab, loaded: 0, total })
+        await Promise.all(
+          entry.files.map((meta, index) =>
+            fetch(`data/shards/${meta.file}`)
+              .then((response) => {
+                if (!response.ok) throw new Error(`Failed to load ${meta.file}: ${response.status}`)
+                return response.json() as Promise<ShardClip[]>
+              })
+              .then((clips) => {
+                results[index] = clips
+                loaded += 1
+                if (!cancelled) setShardProgress({ tab, loaded, total })
+              }),
+          ),
+        )
+        if (cancelled) return
+        const items: FeedItem[] = []
+        for (const clips of results) for (const clip of clips) items.push(mapShard(clip))
+        setShardItems((previous) => ({ ...previous, [tab]: items }))
+        setShardProgress(null)
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        requestedRef.current.delete(tab)
+        setShardProgress(null)
+        setShardError(error instanceof Error ? error.message : 'Failed to load this tab')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [activeTab, shardRetry])
 
   const favoritesForFilter = favoritesOnly ? favorites : noFavorites
 
@@ -233,6 +342,7 @@ export default function Home() {
     const filtered = baseItems.filter((item) => {
       if (favoritesOnly && !favoritesForFilter.includes(item.key)) return false
       if (!needle) return true
+      if (item.searchText) return item.searchText.includes(needle)
       const haystack = [
         item.title,
         item.summary,
@@ -440,6 +550,7 @@ export default function Home() {
                   key={tab.id}
                   type="button"
                   onClick={() => {
+                    setShardError(null)
                     setActiveTab(tab.id)
                   }}
                   aria-pressed={active}
@@ -476,6 +587,35 @@ export default function Home() {
             <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
               <h2 className="text-2xl font-bold">Loading the library…</h2>
               <p className="mt-3 text-goldsoft/70">Preparing the full-Quran set and the treasury clips.</p>
+            </div>
+          </section>
+        ) : shardTabs.includes(activeTab) && shardError ? (
+          <section className="flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center px-4">
+            <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
+              <h2 className="text-2xl font-bold">Could not load this tab</h2>
+              <p className="mt-3 text-goldsoft/70">{shardError}</p>
+              <Button
+                type="button"
+                onClick={() => {
+                  setShardError(null)
+                  setShardRetry((round) => round + 1)
+                }}
+                className="mt-5 border border-gold/40 bg-gold text-night hover:bg-gold/90"
+              >
+                Try again
+              </Button>
+            </div>
+          </section>
+        ) : shardTabs.includes(activeTab) && shardItems[activeTab] === undefined ? (
+          <section className="flex min-h-[calc(100dvh-190px)] sm:min-h-[calc(100dvh-132px)] snap-start items-center justify-center px-4">
+            <div className="max-w-md rounded-[28px] border border-gold/40 bg-night/72 p-8 text-center text-goldsoft backdrop-blur">
+              <h2 className="text-2xl font-bold">Loading {activeTabMeta.label}…</h2>
+              <p className="mt-3 text-goldsoft/70">
+                {shardProgress && shardProgress.tab === activeTab
+                  ? `Fetching ${shardProgress.loaded} of ${shardProgress.total} files.`
+                  : 'Preparing this collection.'}
+              </p>
+              <p className="mt-2 text-xs text-goldsoft/50">The full set downloads once, then works offline.</p>
             </div>
           </section>
         ) : deck.length ? (
