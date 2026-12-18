@@ -1,13 +1,13 @@
-const CACHE_NAME = 'quranic-duas-library-v19'
+const CACHE_NAME = 'quranic-duas-library-v20'
 const ASSET_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|otf|webmanifest|json)$/i
 const BASE_URL = self.registration.scope
 const PRECACHE = [
-  'manifest-white-bold-noring.webmanifest',
-  'icons/favicon-white-bold-noring.ico',
-  'icons/apple-touch-white-bold-noring.png',
-  'icons/icon-white-bold-noring-192.png',
-  'icons/icon-white-bold-noring-512.png',
-  'icons/icon-white-bold-noring-maskable-512.png',
+  'manifest-gold-ring.webmanifest',
+  'icons/favicon-gold-ring.ico',
+  'icons/apple-touch-gold-ring.png',
+  'icons/icon-gold-ring-192.png',
+  'icons/icon-gold-ring-512.png',
+  'icons/icon-gold-ring-maskable-512.png',
   'data/duas.json',
   'data/quran-full.json',
   'data/shards/manifest.json',
