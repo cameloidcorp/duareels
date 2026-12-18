@@ -1,13 +1,13 @@
-const CACHE_NAME = 'quranic-duas-library-v23'
+const CACHE_NAME = 'quranic-duas-library-v24'
 const ASSET_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|otf|webmanifest|json)$/i
 const BASE_URL = self.registration.scope
 const PRECACHE = [
-  'manifest-ornate.webmanifest',
-  'icons/favicon-ornate.ico',
-  'icons/apple-touch-ornate.png',
-  'icons/icon-ornate-192.png',
-  'icons/icon-ornate-512.png',
-  'icons/icon-ornate-maskable-512.png',
+  'manifest-ornate-white.webmanifest',
+  'icons/favicon-ornate-white.ico',
+  'icons/apple-touch-ornate-white.png',
+  'icons/icon-ornate-white-192.png',
+  'icons/icon-ornate-white-512.png',
+  'icons/icon-ornate-white-maskable-512.png',
   'data/duas.json',
   'data/quran-full.json',
   'data/shards/manifest.json',
