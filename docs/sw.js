@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quranic-duas-library-v26'
+const CACHE_NAME = 'quranic-duas-library-v27'
 const ASSET_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|otf|webmanifest|json)$/i
 const BASE_URL = self.registration.scope
 const PRECACHE = [
